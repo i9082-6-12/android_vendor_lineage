@@ -422,13 +422,17 @@ define build-image-kernel-modules-lineage
         exit 1; \
     fi; \
     if [ -n "$(7)" ]; then \
-        echo lib/modules$(6)/modules.alias >> "$(7)"; \
-        echo lib/modules$(6)/modules.dep >> "$(7)"; \
-        if [ ! -z "$(5)" ]; then echo lib/modules$(6)/modules.load >> "$(7)"; fi; \
-        echo lib/modules$(6)/modules.softdep >> "$(7)"; \
+        PREFIX=""; \
+        if [ "$(2)" = "$(TARGET_OUT_VENDOR)" ] && [ -z "$(BUILDING_VENDOR_IMAGE)" ]; then \
+            PREFIX="vendor/"; \
+        fi; \
+        echo "$${PREFIX}lib/modules$(6)/modules.alias" >> "$(7)"; \
+        echo "$${PREFIX}lib/modules$(6)/modules.dep" >> "$(7)"; \
+        if [ ! -z "$(5)" ]; then echo "$${PREFIX}lib/modules$(6)/modules.load" >> "$(7)"; fi; \
+        echo "$${PREFIX}lib/modules$(6)/modules.softdep" >> "$(7)"; \
         for MODULE in $(1); do \
             BASENAME=$$(basename $$MODULE); \
-            echo lib/modules$(6)/"$$BASENAME" >> "$(7)"; \
+            echo "$${PREFIX}lib/modules$(6)/$$BASENAME" >> "$(7)"; \
         done; \
         sort -u "$(7)" -o "$(7)"; \
     fi;
